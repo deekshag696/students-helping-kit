@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a sticky title bar, then a grid of small tool cards, each one does one job. */
+:root{--bg:#f5f3ee;--card:#ffffff;--ink:#16213a;--muted:#5d6678;--line:#dcd8cd;--accent:#d9480f;--accent-ink:#ffffff;--good:#2b8a3e;
+--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--card:#18203a;--ink:#eef0f6;--muted:#9aa3b8;--line:#2b3556;--accent:#ff8a4c;--accent-ink:#1a0e05;--good:#69db7c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1524;--card:#18203a;--ink:#eef0f6;--muted:#9aa3b8;--line:#2b3556;--accent:#ff8a4c;--accent-ink:#1a0e05;--good:#69db7c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:28px 16px 8px;max-width:1100px;margin:0 auto}
+header h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;letter-spacing:-.02em}
+header p{color:var(--muted);max-width:60ch;margin:8px 0 0}
+</style>
+<header>
+  <h1>Daily Toolkit</h1>
+  <p>Seven free tools for study and everyday life. Everything runs in your browser, nothing is uploaded, and your to-do list stays on your device.</p>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2{font-size:1.2rem}
+.card .hint{color:var(--muted);font-size:.9rem;margin:-6px 0 0}
+label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;color:var(--muted);font-weight:500}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-width:0}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--accent);color:var(--accent-ink)}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:hover{filter:brightness(1.07)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.out{background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font-variant-numeric:tabular-nums;min-height:44px}
+.out b{font-size:1.25rem;font-family:var(--display)}
+.err{color:#c92a2a}
+ul.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+ul.todo li{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+ul.todo li span{flex:1;overflow-wrap:anywhere}
+ul.todo li.done span{text-decoration:line-through;color:var(--muted)}
+ul.todo li input{width:auto}
+ul.todo li button{padding:4px 9px}
+.timer{font-family:var(--display);font-size:3rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.mode{text-align:center;color:var(--muted);margin-top:-8px}
+</style>
+<main>
+
+  <section class="card" aria-labelledby="t1">
+    <h2 id="t1">Percentage and CGPA</h2>
+    <p class="hint">Marks to percentage, or CGPA to percentage (multiply by 9.5).</p>
+    <div class="row">
+      <label for="marks">Marks obtained<input id="marks" type="number" min="0" value="412"></label>
+      <label for="total">Total marks<input id="total" type="number" min="1" value="500"></label>
+    </div>
+    <label for="cgpa">Or enter your CGPA (out of 10)<input id="cgpa" type="number" step="0.01" min="0" max="10" placeholder="e.g. 8.2"></label>
+    <button id="pctBtn">Calculate</button>
+    <div class="out" id="pctOut" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="t2">
+    <h2 id="t2">Age calculator</h2>
+    <p class="hint">Exact age in years, months and days, plus days until your next birthday.</p>
+    <label for="dob">Date of birth<input id="dob" type="date" value="2004-01-15"></label>
+    <button id="ageBtn">Find my age</button>
+    <div class="out" id="ageOut" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="t3">
+    <h2 id="t3">Loan EMI calculator</h2>
+    <p class="hint">Useful for education, bike or phone loans.</p>
+    <label for="p">Loan amount (₹)<input id="p" type="number" min="1" value="500000"></label>
+    <div class="row">
+      <label for="r">Interest, % per year<input id="r" type="number" step="0.1" min="0" value="9.5"></label>
+      <label for="n">Years<input id="n" type="number" step="0.5" min="0.5" value="5"></label>
+    </div>
+    <button id="emiBtn">Calculate EMI</button>
+    <div class="out" id="emiOut" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="t4">
+    <h2 id="t4">To-do list</h2>
+    <p class="hint">Saved in this browser, so it is still there when you come back.</p>
+    <div class="row">
+      <input id="todoIn" type="text" placeholder="Finish C assignment" aria-label="New task">
+      <button id="todoAdd" style="flex:0 0 auto">Add</button>
+    </div>
+    <ul class="todo" id="todoList"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="t5">
+    <h2 id="t5">Focus timer</h2>
+    <p class="hint">Study 25 minutes, rest 5. It repeats the pattern.</p>
+    <div class="timer" id="clock" aria-live="off">25:00</div>
+    <div class="mode" id="modeTxt">Focus time</div>
+    <div class="row">
+      <button id="tStart">Start</button>
+      <button id="tReset" class="ghost">Reset</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="t6">
+    <h2 id="t6">Password generator</h2>
+    <p class="hint">Strong passwords made on your device.</p>
+    <div class="row">
+      <label for="plen">Length<input id="plen" type="number" min="8" max="64" value="16"></label>
+      <label for="psym">Symbols<select id="psym"><option value="1">Yes</option><option value="0">No</option></select></label>
+    </div>
+    <div class="out" id="pwOut" style="overflow-wrap:anywhere;font-family:monospace"></div>
+    <div class="row">
+      <button id="pwGen">Generate</button>
+      <button id="pwCopy" class="ghost">Copy</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="t7">
+    <h2 id="t7">Unit converter</h2>
+    <p class="hint">Length, weight and temperature.</p>
+    <label for="ucat">Type
+      <select id="ucat"><option value="len">Length</option><option value="wt">Weight</option><option value="temp">Temperature</option></select>
+    </label>
+    <label for="uval">Value<input id="uval" type="number" value="1"></label>
+    <div class="row">
+      <label for="ufrom">From<select id="ufrom"></select></label>
+      <label for="uto">To<select id="uto"></select></label>
+    </div>
+    <div class="out" id="uOut" aria-live="polite"></div>
+  </section>
+
+</main>
+
+<style>
+footer{max-width:1100px;margin:0 auto;padding:8px 16px 40px;color:var(--muted);font-size:.9rem}
+</style>
+<footer>Built by a BCA student with plain HTML, CSS and JavaScript. Results are for guidance; check official figures for loans and marks.</footer>
+
+<script>
+// Small helper: get an element by id
+const $ = id => document.getElementById(id);
+
+// ---------- 1. Percentage and CGPA ----------
+$('pctBtn').onclick = () => {
+  const out = $('pctOut');
+  const cg = parseFloat($('cgpa').value);
+  if (!isNaN(cg)) {
+    out.innerHTML = cg < 0 || cg > 10 ? '<span class="err">CGPA must be between 0 and 10.</span>'
+      : 'CGPA ' + cg + ' is about <b>' + (cg * 9.5).toFixed(2) + '%</b>';
+    return;
+  }
+  const m = parseFloat($('marks').value), t = parseFloat($('total').value);
+  if (isNaN(m) || isNaN(t) || t <= 0 || m > t) {
+    out.innerHTML = '<span class="err">Enter marks that are not more than the total.</span>'; return;
+  }
+  out.innerHTML = 'Percentage: <b>' + (m / t * 100).toFixed(2) + '%</b>';
+};
+
+// ---------- 2. Age ----------
+$('ageBtn').onclick = () => {
+  const out = $('ageOut'), v = $('dob').value;
+  if (!v) { out.innerHTML = '<span class="err">Pick your date of birth.</span>'; return; }
+  const b = new Date(v), now = new Date();
+  if (b > now) { out.innerHTML = '<span class="err">Date of birth is in the future.</span>'; return; }
+  let y = now.getFullYear() - b.getFullYear();
+  let m = now.getMonth() - b.getMonth();
+  let d = now.getDate() - b.getDate();
+  if (d < 0) { m--; d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  let next = new Date(now.getFullYear(), b.getMonth(), b.getDate());
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (next < today) next.setFullYear(now.getFullYear() + 1);
+  const left = Math.round((next - today) / 86400000);
+  out.innerHTML = '<b>' + y + ' years, ' + m + ' months, ' + d + ' days</b><br>Next birthday in ' + left + ' days';
+};
+
+// ---------- 3. EMI ----------
+$('emiBtn').onclick = () => {
+  const P = parseFloat($('p').value), R = parseFloat($('r').value), N = parseFloat($('n').value);
+  const out = $('emiOut');
+  if (!(P > 0) || !(R >= 0) || !(N > 0)) { out.innerHTML = '<span class="err">Fill all three fields with valid numbers.</span>'; return; }
+  const months = Math.round(N * 12), r = R / 12 / 100;
+  const emi = r === 0 ? P / months : P * r * Math.pow(1 + r, months) / (Math.pow(1 + r, months) - 1);
+  const total = emi * months;
+  const fmt = x => '₹' + Math.round(x).toLocaleString('en-IN');
+  out.innerHTML = 'Monthly EMI: <b>' + fmt(emi) + '</b><br>Total interest: ' + fmt(total - P) + '<br>Total payable: ' + fmt(total);
+};
+
+// ---------- 4. To-do (saved in localStorage) ----------
+let todos = [];
+try { todos = JSON.parse(localStorage.getItem('todos') || '[]'); } catch (e) { todos = []; }
+if (!todos.length) todos = [{ t: 'Revise DBMS normalization', d: false }, { t: 'Push project to GitHub', d: false }];
+function saveTodos() { try { localStorage.setItem('todos', JSON.stringify(todos)); } catch (e) {} }
+function drawTodos() {
+  const ul = $('todoList'); ul.innerHTML = '';
+  todos.forEach((item, i) => {
+    const li = document.createElement('li'); if (item.d) li.className = 'done';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = item.d;
+    cb.setAttribute('aria-label', 'Mark done');
+    cb.onchange = () => { todos[i].d = cb.checked; saveTodos(); drawTodos(); };
+    const sp = document.createElement('span'); sp.textContent = item.t;
+    const del = document.createElement('button'); del.className = 'ghost'; del.textContent = '✕';
+    del.setAttribute('aria-label', 'Delete task');
+    del.onclick = () => { todos.splice(i, 1); saveTodos(); drawTodos(); };
+    li.append(cb, sp, del); ul.append(li);
+  });
+}
+function addTodo() {
+  const v = $('todoIn').value.trim(); if (!v) return;
+  todos.push({ t: v, d: false }); $('todoIn').value = ''; saveTodos(); drawTodos();
+}
+$('todoAdd').onclick = addTodo;
+$('todoIn').onkeydown = e => { if (e.key === 'Enter') addTodo(); };
+drawTodos();
+
+// ---------- 5. Focus timer ----------
+let focus = true, secs = 25 * 60, tick = null;
+function drawClock() {
+  $('clock').textContent = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');
+  $('modeTxt').textContent = focus ? 'Focus time' : 'Break time';
+}
+$('tStart').onclick = () => {
+  if (tick) { clearInterval(tick); tick = null; $('tStart').textContent = 'Start'; return; }
+  $('tStart').textContent = 'Pause';
+  tick = setInterval(() => {
+    secs--;
+    if (secs < 0) { focus = !focus; secs = (focus ? 25 : 5) * 60; }
+    drawClock();
+  }, 1000);
+};
+$('tReset').onclick = () => {
+  clearInterval(tick); tick = null; focus = true; secs = 25 * 60;
+  $('tStart').textContent = 'Start'; drawClock();
+};
+drawClock();
+
+// ---------- 6. Password generator ----------
+function makePassword() {
+  const len = Math.min(64, Math.max(8, parseInt($('plen').value) || 16));
+  let chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  if ($('psym').value === '1') chars += '!@#$%&*?';
+  const rnd = new Uint32Array(len); crypto.getRandomValues(rnd);
+  $('pwOut').textContent = Array.from(rnd, n => chars[n % chars.length]).join('');
+}
+$('pwGen').onclick = makePassword;
+$('pwCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('pwOut').textContent); $('pwCopy').textContent = 'Copied'; }
+  catch (e) { $('pwCopy').textContent = 'Select and copy it'; }
+  setTimeout(() => $('pwCopy').textContent = 'Copy', 1500);
+};
+makePassword();
+
+// ---------- 7. Unit converter ----------
+const units = {
+  len: { Meter: 1, Kilometer: 1000, Centimeter: 0.01, Mile: 1609.344, Foot: 0.3048, Inch: 0.0254 },
+  wt: { Kilogram: 1, Gram: 0.001, Pound: 0.45359237, Ounce: 0.028349523 },
+  temp: { Celsius: 1, Fahrenheit: 1, Kelvin: 1 }
+};
+function fillUnits() {
+  const names = Object.keys(units[$('ucat').value]);
+  [$('ufrom'), $('uto')].forEach((s, k) => {
+    s.innerHTML = names.map(n => '<option>' + n + '</option>').join('');
+    s.selectedIndex = k % names.length;
+  });
+  convert();
+}
+function convert() {
+  const cat = $('ucat').value, v = parseFloat($('uval').value), a = $('ufrom').value, b = $('uto').value;
+  if (isNaN(v)) { $('uOut').innerHTML = '<span class="err">Enter a number.</span>'; return; }
+  let res;
+  if (cat === 'temp') {
+    let c = a === 'Celsius' ? v : a === 'Fahrenheit' ? (v - 32) * 5 / 9 : v - 273.15;
+    res = b === 'Celsius' ? c : b === 'Fahrenheit' ? c * 9 / 5 + 32 : c + 273.15;
+  } else res = v * units[cat][a] / units[cat][b];
+  $('uOut').innerHTML = v + ' ' + a + ' = <b>' + (+res.toPrecision(7)) + ' ' + b + '</b>';
+}
+$('ucat').onchange = fillUnits;
+['uval', 'ufrom', 'uto'].forEach(id => $(id).oninput = convert);
+fillUnits();
+
+// Show starting results so every card is filled in when the page opens
+$('pctBtn').click(); $('ageBtn').click(); $('emiBtn').click();
+</script>
+</body>
+</html>
